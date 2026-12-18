@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const db = new PGlite()
 const a='00000000-0000-0000-0000-000000000001', b=a.slice(0,-1)+'2'
-await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);insert into auth.users values('${a}'),('${b}');create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;`)
+await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);insert into auth.users(id) values('${a}'),('${b}');create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;`)
 for(const f of ['schema','seed'])await db.exec(fs.readFileSync(f+'.sql','utf8'))
 let as=x=>db.exec(`set role authenticated;set app.uid='${x}'`),rpc=async(op,p={})=>(await db.query('select public.east_api($1,$2) r',[op,JSON.stringify(p)])).rows[0].r
 await as(a)

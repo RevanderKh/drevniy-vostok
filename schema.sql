@@ -1,6 +1,8 @@
 begin;
 create schema east_private;
 revoke all on schema east_private from public,anon,authenticated;
+create table east_private.owner_claim(email text primary key);
+alter table east_private.owner_claim enable row level security;
 create table east_private.people(
  uid uuid primary key references auth.users(id) on delete cascade,
  nick text not null default 'Студент', avatar int not null default 0,
@@ -16,6 +18,7 @@ create index by_day on east_private.points(day,uid);
 create table east_private.settings(id boolean primary key default true, unit int default 10 check(unit between 1 and 100), goal int default 100 check(goal between 1 and 100000));
 insert into east_private.settings default values;
 create table east_private.reports(id bigint generated always as identity primary key,uid uuid references east_private.people on delete set null,body text, closed boolean default false, created timestamptz default now());
+create index if not exists east_reports_user on east_private.reports(uid);
 create table public.east_courses(code text primary key, content jsonb not null, visible boolean default true, rev int default 1);
 alter table public.east_courses enable row level security;
 revoke all on public.east_courses from public,anon,authenticated;
@@ -27,7 +30,7 @@ alter table east_private.settings enable row level security;
 alter table east_private.reports enable row level security;
 revoke all on all tables in schema east_private from public,anon,authenticated;
 
-create function public.east_api(op text,p jsonb default '{}') returns jsonb
+create function east_private.dispatch(op text,p jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
  u uuid:=auth.uid(); me east_private.people; cfg east_private.settings;
@@ -37,6 +40,10 @@ begin
  if u is null then raise exception 'login required'; end if;
  insert into east_private.people(uid) values(u) on conflict do nothing;
  select * into me from east_private.people where uid=u for update;
+ if not me.manager and exists(select 1 from east_private.owner_claim) then
+   delete from east_private.owner_claim where email=(select lower(email) from auth.users where id=u and email_confirmed_at is not null);
+   if found then update east_private.people set manager=true where uid=u returning * into me; end if;
+ end if;
  if me.frozen then raise exception 'account frozen'; end if;
  select * into cfg from east_private.settings;
  if op='sync' then
@@ -95,6 +102,13 @@ begin
  'xp',(select coalesce(sum(amount),0) from east_private.points where uid=u),
  'history',(select jsonb_agg(t order by day desc) from (select day,sum(amount) as xp from east_private.points where uid=u group by day order by day desc limit 366)t));
 end; $$;
+revoke all on function east_private.dispatch(text,jsonb) from public,anon,authenticated;
+grant usage on schema east_private to authenticated;
+grant execute on function east_private.dispatch(text,jsonb) to authenticated;
+create function public.east_api(op text,p jsonb default '{}') returns jsonb
+language sql security invoker set search_path = '' as $$
+select east_private.dispatch(op,p);
+$$;
 revoke all on function public.east_api(text,jsonb) from public,anon,authenticated;
 grant execute on function public.east_api(text,jsonb) to authenticated;
 commit;

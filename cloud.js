@@ -1,6 +1,6 @@
 const avatars=['🦉','🏺','📜','🦁','🐈','🏛️']
 const statusText=t=>$('#status').textContent=t
-const redirectURL=location.href.split(/[?#]/)[0]
+const redirectURL=location.origin+location.pathname.replace(/index[.]html$/,'')
 const localProfile=()=>readLocal('eastGuest',{nick:'Гость',avatar:0})
 const snap=()=>JSON.parse(JSON.stringify({...state,selection}))
 const stable=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
@@ -135,16 +135,20 @@ function submitForm(id,fn){
 }
 function loginForm(type=0){
  const title=['Войти','Регистрация','Восстановить пароль','Новый пароль'][type]
- popup(`<h2>${title}</h2><form id="login">${type===3?'':'<label>Электронная почта<input type="email" name="email" autocomplete="email" required></label>'}
+ popup(`<h2>${title}</h2>${(type===1||type===2)&&cfg.teamMail?'<p class="block">Встроенная почта Supabase доставляет письма только участникам проекта. Если твой адрес не входит в команду проекта, продолжай занятия в гостевом режиме. Прогресс сохранится в этом браузере.</p>':''}<form id="login">${type===3?'':'<label>Электронная почта<input type="email" name="email" autocomplete="email" required></label>'}
  ${type===2?'':`<label>Пароль<input name="password" type="password" autocomplete="${type?'new':'current'}-password" minlength="8" required></label>`}
  <button class="primary">${type===2?'Получить ссылку':type===3?'Сохранить пароль':title}</button></form>
  <p id="notice" role="status"></p>${type===0?'<button class="mark" onclick="loginForm(2)">Забыл пароль</button>':type!==3?'<button onclick="loginForm()">Ко входу</button>':''}
  <p class="muted">При входе прогресс и настройки сохраняются в Supabase и на этом устройстве. Участие в рейтинге добровольное. На общем устройстве выйди после занятия.</p>`)
  submitForm('#login',async p=>{
   let res=await [()=>cloud.auth.signInWithPassword(p),()=>cloud.auth.signUp({...p,options:{emailRedirectTo:redirectURL}}),()=>cloud.auth.resetPasswordForEmail(p.email,{redirectTo:redirectURL}),()=>cloud.auth.updateUser(p)][type]()
-  if(res.error){$('#notice').textContent='Проверь почту, пароль и подтверждение адреса. При частых запросах подожди немного.';return}
+  if(res.error){
+   const messages={email_address_not_authorized:'Встроенная почта не может отправить письмо на этот адрес. Гостевой режим доступен без регистрации.',over_email_send_rate_limit:'Достигнут лимит писем. Повтори попытку позднее.',email_not_confirmed:'Сначала подтверди адрес по ссылке из письма.',invalid_credentials:'Не удалось войти. Проверь почту и пароль.',weak_password:'Выбери более сложный пароль.',same_password:'Новый пароль должен отличаться от предыдущего.'}
+   $('#notice').textContent=messages[res.error.code]||'Проверь почту, пароль и подтверждение адреса. При частых запросах подожди немного.';return
+  }
   if(type===2||type===1&&!res.data.session){$('#notice').textContent='Проверь почту и папку «Спам». Перейди по ссылке из письма.';return}
   if(res.data.session)useAccount(res.data.session.user.id)
+  if(type===3){popup('<h2>Пароль изменён</h2><button class="primary" onclick="cabinet()">В кабинет</button>');return}
   dlg.close()
  })
 }
@@ -174,6 +178,7 @@ async function fetchCourses(){
  const {data,error}=await cloud.from('east_courses').select('*').order('code').abortSignal(AbortSignal.timeout(12000))
  if(error||!data?.length)return
  writeLocal('eastCatalog',data);courseMenu(data)
+ if(!activeCourse&&east&&data.find(c=>c.code===code)?.rev===1)return
  if(!eq(data.find(c=>c.code===code)?.rev,activeCourse?.rev)&&!document.querySelector('#courses button')){
   const label=document.createElement('button');label.textContent='Обновить материалы';label.onclick=()=>location.reload();$('#courses').append(label)
  }

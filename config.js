@@ -1,2 +1,1 @@
-// В браузере разрешён только публичный ключ проекта.
-window.eastConfig = {url:'',key:''}
+window.eastConfig = {teamMail:true,url:'https://njqxihnsvgxjbdqgqouj.supabase.co',key:'sb_publishable_eKemDYBCn3IwTAmOTXmR3g_fnMU7Ny0'}
