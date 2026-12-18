@@ -1,6 +1,16 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Древний Восток · ИстФак</title><link rel="stylesheet" href="style.css?v=2">
-<header><div class="wrap"><button id="brand" onclick="home()">ИстФак</button><nav><button onclick="home()">Подготовка</button><button onclick="progress()">Мой прогресс</button></nav><button id="info" onclick="info()">Об экзамене</button></div></header>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Древний Восток · ИстФак</title><script src="theme.js?v=3"></script><link rel="stylesheet" href="style.css?v=3">
+<header><div class="wrap"><button id="brand" onclick="home()">ИстФак</button><nav><button onclick="home()">Подготовка</button><button onclick="progress()">Мой прогресс</button></nav><button id="info" onclick="info()">Об экзамене</button>
+<button id="appearanceButton" aria-label="Оформление" title="Оформление" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg><span>Оформление</span></button></div></header>
 <main class="wrap"><section class="hero"><small>ИСТОРИЯ &nbsp; / &nbsp; 1 КУРС</small><h1>Древний Восток</h1><div id="meter"></div></section>
 <div id="tabs"></div><div class="grid"><aside></aside><article></article></div></main>
 <dialog><button id="close" aria-label="Закрыть" onclick="dlg.close()">×</button><div id="detail"></div></dialog>
+<dialog id="appearance" aria-labelledby="appearanceTitle">
+<form method="dialog">
+<h2 id="appearanceTitle">Оформление</h2>
+<label><input name="theme" type="radio" value="system"><b>Как на устройстве</b><span>Меняется вместе с системной темой</span></label>
+<label><input name="theme" type="radio" value="light"><b>Светлая</b></label>
+<label><input name="theme" type="radio" value="dark"><b>Тёмная</b></label>
+<label><input name="theme" type="radio" value="time"><b>По времени</b><span>Светлая с 07:00 до 20:00, затем тёмная. По местному времени устройства.</span></label>
+<button class="primary">Готово</button>
+</form></dialog>
 <script src="data.js"></script><script src="practice.js"></script><script src="app.js?v=2"></script></html>
