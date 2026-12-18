@@ -24,6 +24,7 @@
   else system.addListener(refresh)
   addEventListener('storage', e=>{if(!e.key || e.key===key) load()})
   addEventListener('pageshow', refresh)
+  addEventListener('eastTheme',load)
   document.addEventListener('visibilitychange', refresh)
   document.addEventListener('DOMContentLoaded',()=>{
     panel = document.getElementById('appearance')

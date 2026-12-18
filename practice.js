@@ -121,7 +121,7 @@ const museum = [
   }
 ];
 let selection = []
-try { selection = JSON.parse(localStorage.eastSelection || '[]') } catch {}
+try { selection = readLocal(selectionKey(),[]) } catch {}
 const maps = [
   [23,44,33,18,'Передняя Азия'],
   [59,45,68,35,'Южная и Восточная Азия'],
@@ -170,7 +170,7 @@ function showSelection(){
 }
 function chooseTopics(){
  const ids=new Set(selection.length?selection:g?base().map(q=>q.id):[])
- popup('<h2>Выбор тем</h2><p>Отметь разделы или отдельные вопросы.</p><div id="topics"></div><div class="btns"><button id="apply" class="primary"></button><button class="outline" id="reset">Все 92 вопроса</button><button id="clear" class="outline">Снять выбор</button></div>')
+ popup('<h2>Выбор тем</h2><p>Отметь разделы или отдельные вопросы.</p><div id="topics"></div><div class="btns"><button id="apply" class="primary"></button><button class="outline" id="reset">Все вопросы · '+qs.length+'</button><button id="clear" class="outline">Снять выбор</button></div>')
  const box=$('#topics')
  const update=()=>{
    box.querySelectorAll('input').forEach(input=>{
@@ -198,7 +198,7 @@ function chooseTopics(){
 }
 const visuals=[...museum,...cities]
 const visualMistakes=()=>state.missedVisuals||[]
-const visualWeak=q=>visuals.some(v=>visualMistakes().includes(v.k)&&v.ids.includes(q.id))
+const visualWeak=q=>east&&visuals.some(v=>visualMistakes().includes(v.k)&&v.ids.includes(q.id))
 const visualErrors=()=>visuals.filter(v=>visualMistakes().includes(v.k)&&base().some(q=>v.ids.includes(q.id)))
 function showMistakes(){
  const arr=visualErrors()
@@ -220,7 +220,7 @@ function startVisual(retry){
    body.innerHTML='<h2>'+names[mode]+'</h2><p class="block">Для выбранных тем и фильтра пока нет таких заданий.</p><div class="btns"><button class="primary" onclick="change(0)">Все разделы</button><button class="outline" onclick="chooseTopics()">Выбрать темы</button></div>'
    return
  }
- const tasks=shuffle(pool).slice(0,retry?pool.length:count)
+ const tasks=adaptive(pool).slice(0,retry?pool.length:count)
  let position=0,points=0
  function ask(){
    const target=tasks[position]
@@ -259,6 +259,7 @@ function startVisual(retry){
        if(ok)points++
        state.missedVisuals=visualMistakes().filter(k=>k!==target.k)
        if(!ok)state.missedVisuals.push(target.k)
+       activity(target.k,ok,v.name);state.tries++;if(ok)state.hits++
        save()
        Array.from(container.children).forEach((el,j)=>{
          el.disabled=true
@@ -274,4 +275,12 @@ function startVisual(retry){
    })
  }
  ask()
+}
+if(east&&source){
+ for(const [items,remote] of [[museum,source.museum],[cities,source.cities]]){
+  for(const item of items){
+   const record=remote?.find(v=>v.k===item.k)
+   if(record){item.name=safe(record.name);item.why=safe(record.why)}
+  }
+ }
 }

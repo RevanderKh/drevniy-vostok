@@ -1,0 +1,37 @@
+import {PGlite} from '@electric-sql/pglite'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+const db = new PGlite()
+const a='00000000-0000-0000-0000-000000000001', b=a.slice(0,-1)+'2'
+await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);insert into auth.users values('${a}'),('${b}');create function auth.uid() returns uuid language sql as $$select current_setting('app.uid')::uuid$$;`)
+for(const f of ['schema','seed'])await db.exec(fs.readFileSync(f+'.sql','utf8'))
+let as=x=>db.exec(`set role authenticated;set app.uid='${x}'`),rpc=async(op,p={})=>(await db.query('select public.east_api($1,$2) r',[op,JSON.stringify(p)])).rows[0].r
+await as(a)
+let user=await rpc('me')
+assert.equal(user.xp,0)
+await assert.rejects(rpc('admin'))
+await assert.rejects(db.exec('select * from east_private.people'))
+await assert.rejects(db.exec("update public.east_courses set visible=false"))
+let q={item:'1-0',course:'east',answer:'Гордон Чайлд'}
+assert.equal((await rpc('answer',{...q,answer:'xx',xp:9000})).xp,0)
+assert.equal((await rpc('answer',q)).xp,10)
+assert.equal((await rpc('answer',q)).xp,0)
+assert.equal((await rpc('sync',{doc:{xp:500},rev:0})).xp,10)
+assert.equal((await rpc('sync',{doc:{},rev:0})).conflict,true)
+await rpc('report',{body:'ошибка'})
+assert.equal((await rpc('board')).length,0)
+await rpc('profile',{nick:'Студент',avatar:2,compete:true})
+await as(b)
+assert.deepEqual((await rpc('me')).doc,{})
+for(let period of ['week','month','all']) assert.equal((await rpc('board',{period}))[0].xp,10)
+await db.exec(`reset role;update east_private.people set manager=true where uid='${b}'`)
+await as(b)
+let admin=await rpc('admin',{action:'rules',unit:15,goal:80})
+assert.equal(admin.people.length,2)
+console.log(admin.rules,(await rpc("admin")).rules)
+assert.equal(admin.rules.unit,15)
+assert.equal((await rpc('admin',{action:'resolve',id:1,value:true})).reports[0].closed,true)
+assert.equal((await rpc('admin',{action:'publish',course:'demo',content:{rows:[['тест']]},visible:true,rev:0})).courses.length,2)
+await rpc('admin',{action:'freeze',id:a,value:true})
+await as(a);await assert.rejects(rpc('me'))
+console.log('PASS PostgreSQL')
