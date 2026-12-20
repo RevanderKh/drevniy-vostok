@@ -29,7 +29,11 @@ with sync_playwright() as pw:
     for j in range(4):click('[data-opt="%s"]'%j)
     click('#verify');click('#goNext')
    if i in [10,11]:click('[data-opt]');click('#goNext')
-  click('#cab');print(txt('#detail')[:142]);click('#close')
+  click('#tabs button:nth-child(12)');click('.strands button:nth-child(3)');assert '1 из 12' in txt('#body')
+  click('[data-opt]');assert len(txt('#check'))>30
+  click('#cab');p.get_by_text('Изменить профиль',exact=True).click();click('.picker label:nth-of-type(4) input');click('#editProfile button');assert p.evaluate('localProfile().avatar')==3
+  assert p.evaluate('document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth+1')
+  click('#close');click('#cab');print(txt('#detail')[:142]);click('#close')
   click('#appearanceButton');click('input[value=dark]');click('#appearance button');p.reload()
   assert p.evaluate('document.documentElement.dataset.theme')=='dark'
   assert p.evaluate('state.done.includes(4)')

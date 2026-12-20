@@ -15,5 +15,5 @@ if(source){
   document.title=source.title+' · ИстФак'
 }
 if(east&&source?.workshop){
- workshop.splice(0,workshop.length,...source.workshop.map(t=>({...t,k:safe(t.k),id:+t.id,type:+t.type,title:safe(t.title),items:t.items.map(safe),why:safe(t.why)})))
+ workshop.splice(0,workshop.length,...[...source.workshop,...extraPractice.filter(a=>!source.workshop.some(b=>a.k===b.k))].map(t=>({...t,k:safe(t.k),id:+t.id,type:+t.type,title:safe(t.title),items:t.items.map(safe),why:safe(t.why)})))
 }

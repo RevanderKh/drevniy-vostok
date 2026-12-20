@@ -1,4 +1,12 @@
-const avatars=['🦉','🏺','📜','🦁','🐈','🏛️']
+const portraits=['Сова','Амфора','Свиток','Лев','Кошка','Храм']
+const avatars=[
+['#254454','#8ec2be','M17 16L32 23L47 16L45 36Q43 48 32 52Q21 48 19 36Z','<circle cx="25" cy="31" r="7"/><circle cx="39" cy="31" r="7"/><path d="M29 38L32 43L35 38M24 28v5m16-5v5" stroke-width="3"/>'],
+['#803a2c','#f0a65e','M24 13H40L37 22Q54 30 36 47L40 51H24L28 47Q10 30 27 22Z','<path d="M26 21C10 13 14 33 21 32M38 21C54 13 50 33 43 32M22 30H42M22 38H42M25 34L29 37L33 33L37 37L40 34"/>'],
+['#395244','#ede0af','M15 19Q15 14 20 14H44Q50 14 50 22H43V46Q43 51 38 51H15Q10 51 13 43H21V22H15Z','<path d="M43 22V18M21 43H36Q34 51 40 51M26 23H37M26 28H37M26 33H33"/>'],
+['#613048','#df9154','M32 10L43 17L51 20L48 39L32 54L16 39L13 20L21 17Z','<path fill="#f3c27b" d="M20 20L26 23H38L44 20L42 34L36 44H28L22 34Z"/><path d="M24 29L28 30M40 29L36 30M29 34H35L32 37ZM32 37V40M29 40H35"/>'],
+['#194e54','#152a34','M16 14L27 23H37L48 14L46 36L40 43L44 50H20L24 43L18 36Z','<path stroke="#f8d48a" d="M21 30Q28 29 29 34Q22 34 21 30ZM43 30Q36 29 35 34Q42 34 43 30ZM30 37H34L32 39ZM24 44Q32 47 40 44M32 24V28"/>'],
+['#374373','#ebc88c','M11 26L32 13L53 26V29H11ZM17 29H23V45H17ZM29 29H35V45H29ZM41 29H47V45H41ZM13 45H51V50H13Z','<circle cx="32" cy="22" r="2"/><path d="M15 26H49M18 33H22M30 33H34M42 33H46"/>']
+].map(([bg,fill,path,marks])=>`<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${bg}"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="#f0cd89" stroke-width="1"/><g stroke="#281e20" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="#ffdf95"><path fill="${fill}" d="${path}"/>${marks}</g></svg>`)
 const statusText=t=>$('#status').textContent=t
 const redirectURL=location.origin+location.pathname.replace(/index[.]html$/,'')
 const localProfile=()=>readLocal('eastGuest',{nick:'Гость',avatar:0})
@@ -31,7 +39,7 @@ async function rpc(op,p={}){
 }
 function refreshStatus(){
  $('#board').hidden=!connected
- $('#cab').textContent=(profile?avatars[profile.avatar]+' '+profile.nick:'Мой кабинет')
+ $('#cab').innerHTML=(profile?avatars[profile.avatar]+safe(profile.nick):avatars[localProfile().avatar]+'Мой кабинет')
  statusText(owner?(connected?'Синхронизировано · '+profile.xp+' XP':'На устройстве · ждём сеть'):'Гостевой режим')
 }
 function themeName(){try{return localStorage.eastAppearance||'system'}catch{return 'system'}}
@@ -96,15 +104,15 @@ function cabinet(){
  const xp=owner?profile?.xp??0:days.reduce((a,[,d])=>a+(d.xp||0),0),level=1+Math.floor(xp/100)
  const goal=profile?.rules?.goal||100
  const badges=[state.done.length&&'Первый конспект',state.hits>=10&&'10 ответов',streak()>=3&&'3 дня подряд',days.some(([,d])=>d.tickets)&&'Оратор',xp>=goal&&'Знаток · '+goal+' XP'].filter(Boolean)
- popup(`<h2>${avatars[person.avatar]} ${safe(person.nick)}</h2>
- <div class="block"><div class="heading"><b>Уровень ${level}</b><b>${xp} XP</b></div><div class="bar"><i style="width:${xp%100}%"></i></div>До уровня ${level+1} ещё ${100-xp%100} XP</div>
- <div class="heading"><b>Серия · ${streak()} дн.</b><b>Изучено · ${state.done.length}/${qs.length}</b></div>
- <p>Ответы и самооценки · ${state.hits} из ${state.tries} успешных. Ошибок к повторению · ${errorCount()}.</p>
+ popup(`<div class="identity">${avatars[person.avatar]}<div><small>${owner?'ЛИЧНЫЙ КАБИНЕТ':'ГОСТЕВОЙ ПРОФИЛЬ'}</small><h2>${safe(person.nick)}</h2><strong>Уровень ${level} · ${xp} XP</strong></div></div>
+ <div class="bar"><i style="width:${xp%100}%"></i></div><div class="muted">До уровня ${level+1} осталось ${100-xp%100} XP</div>
+ <div class="numbers"><div><b>${state.done.length}/${qs.length}</b>Изучено</div><div><b>${streak()} дн.</b>Серия</div><div><b>${state.tries?Math.round(state.hits*100/state.tries)+'%':'—'}</b>Успех</div></div>
+ <p class="muted">Ответы и самооценки · ${state.hits} из ${state.tries} успешных. К повторению · ${errorCount()}.</p>
  <div class="btns"><button class="outline" onclick="progress()">По разделам</button><button class="outline" onclick="dlg.close();tab(4);focusArea()">Повторить ошибки</button></div>
  <h3>Достижения</h3><div class="badges">${badges.map(b=>'<span>✓ '+b+'</span>').join('')||'Отметь первый изученный конспект.'}</div>
  <details><summary>История занятий · ${days.length} дн.</summary>${days.map(([day,d])=>`<div class="rank"><b>${safe(day)}</b><span>Ответы ${+d.hits}/${+d.tries} · Билеты ${+d.tickets} · Отметки ${+d.learned}</span></div>`).join('')||'<p>История начнётся с первого занятия.</p>'}</details>
  <details><summary>Как начисляется опыт</summary><p>За правильный ответ в тестах, парах, на карте или по фото — ${profile?.rules?.unit||10} XP. За практику с хронологией, источниками и ошибками — вдвое больше. Один раз за задание в сутки по Москве. Самооценка не приносит XP. Цель «Знаток» — ${goal} XP.</p><p>${owner?'В аккаунте опыт общий по дисциплинам. Сервер принимает до 80 наград в сутки с интервалом от двух секунд. При отсутствии сети практика сохраняется без рейтинговых баллов.':'Гостевой опыт остаётся на устройстве и не переносится в рейтинг.'}</p></details>
- ${!owner||connected?`<details><summary>Изменить профиль</summary><form id="editProfile"><label>Никнейм<input required minlength="2" maxlength="28" name="nick" value="${safe(person.nick)}"></label><label>Аватар<select name="avatar">${avatars.map((v,i)=>`<option value="${i}" ${i===person.avatar?'selected':''}>${v}</option>`).join('')}</select></label>
+ ${!owner||connected?`<details><summary>Изменить профиль</summary><form id="editProfile"><label>Никнейм<input required minlength="2" maxlength="28" name="nick" value="${safe(person.nick)}"></label><fieldset class="picker"><legend>Аватар</legend>${avatars.map((v,i)=>`<label><input type="radio" name="avatar" value="${i}" ${i===person.avatar?'checked':''}>${v}<span>${portraits[i]}</span></label>`).join('')}</fieldset>
  ${owner?'<label class="optin"><input type="checkbox" name="compete" '+(person.compete?'checked':'')+'>Показывать мой ник, аватар и XP в рейтинге участникам сайта</label>':''}<button class="primary">Сохранить</button></form></details>`:''}
  <p class="muted">${storageLabel()}</p><div class="btns">${owner?`
  ${connected?`<button class="outline" onclick="reportForm()">Сообщить об ошибке</button>${profile.admin?'<button class="primary" onclick="admin()">Управление</button>':''}`:''}
@@ -113,7 +121,7 @@ function cabinet(){
  if($('#editProfile'))submitForm('#editProfile',async p=>{
   p.avatar=+p.avatar;p.compete=!!p.compete;p.nick=p.nick.trim()
   if(p.nick.length<2)throw Error()
-  if(owner){profile=await rpc('profile',p);refreshStatus()}else writeLocal('eastGuest',p)
+  if(owner){profile=await rpc('profile',p);refreshStatus()}else {writeLocal('eastGuest',p);refreshStatus()}
   cabinet()
  })
 }

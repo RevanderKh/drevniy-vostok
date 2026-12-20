@@ -46,10 +46,12 @@ function ticket(){
   save()
  })
 }
+let strand='all'
 function practiceLab(retry){
- const tasks=adaptive(retry||workshop.filter(t=>t.type===mode&&chosenFor(t)))
+ const menu=mode===11&&!retry?'<div class="filters strands">'+[['all','Всё'],['culture','Культура'],['regalia','Регалии']].map(([key,title])=>`<button aria-pressed="${key===strand}" class="${key===strand?'chosen':'outline'}" onclick="strand='${key}';practiceLab()">${title} · ${workshop.filter(t=>t.type===11&&chosenFor(t)&&(key==='all'||key===t.kind)).length}</button>`).join('')+'</div>':'' 
+ const tasks=adaptive(retry||workshop.filter(t=>t.type===mode&&chosenFor(t)&&(mode!==11||strand==="all"||strand===t.kind)))
  const panel=$('#body')
- if(!tasks.length){panel.innerHTML='<h2>'+names[mode]+'</h2><p>Для выбранных тем пока нет практики этого типа.</p><button class="primary" onclick="change(0)">Все разделы</button>';return}
+ if(!tasks.length){panel.innerHTML=menu+'<h2>'+names[mode]+'</h2><p>Для выбранных тем пока нет практики этого типа.</p><button class="primary" onclick="change(0)">Все разделы</button>';return}
  let pos=0,points=0
  function ask(){
   const t=tasks[pos],order=[]
@@ -57,7 +59,7 @@ function practiceLab(retry){
   const chron=t.type===8
   let list=shuffle(t.items)
   if(chron&&list.join('|')===t.items.join('|'))list.reverse()
-  panel.innerHTML=`<div class="heading"><b>${names[t.type]} · ${pos+1} из ${tasks.length}</b><button class="outline" onclick="render()">Заново</button></div><div class="bar"><i style="width:${100*pos/tasks.length}%"></i></div><p class="muted">${chron?'Нажимай на события от самого раннего к самому позднему.':t.type===9?'Учебный пересказ источника · выбери обоснованный вывод':'Выбери неверное утверждение'}</p><h3>${t.title}</h3><div id="lab"></div><div id="check" aria-live="polite"></div>`
+  panel.innerHTML=menu+`<div class="heading"><b>${names[t.type]} · ${pos+1} из ${tasks.length}</b><button class="outline" onclick="render()">Заново</button></div><div class="bar"><i style="width:${100*pos/tasks.length}%"></i></div><p class="muted">${chron?'Нажимай на события от самого раннего к самому позднему.':t.type===11?(t.kind==='regalia'?'Регалии · знаки власти':'Культура · памятники и традиции'):t.type===9?'Учебный пересказ источника · выбери обоснованный вывод':'Выбери неверное утверждение'}</p><h3>${t.title}</h3><div id="lab"></div><div id="check" aria-live="polite"></div>`
   function draw(){
    $('#lab').innerHTML=list.map((v,i)=>`<button class="option outline ${order.includes(v)?'chosen':''}" data-opt="${i}">${order.includes(v)?(order.indexOf(v)+1)+'. ':''}${v}</button>`).join('')+(chron?'<div class="btns"><button class="primary" id="verify" '+(order.length===list.length?'':'disabled')+'>Проверить</button><button class="outline" id="undo">Отменить шаг</button></div>':'')
    $('#lab').querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
