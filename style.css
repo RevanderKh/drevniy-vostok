@@ -109,3 +109,20 @@ svg.seal,#cab svg.seal{width:34px;height:34px;flex:none;vertical-align:middle}
 .strands{flex-wrap:wrap;margin:0 0 18px}
 .strands button{font-size:.91rem;padding:9px 12px}
 @media(max-width:540px){.picker{grid-template-columns:repeat(3,1fr)}.identity svg.seal{width:58px;height:58px}#detail .identity{padding:13px;gap:10px}.identity h2{font-size:1.3rem}}
+#guide24{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-left:4px solid var(--red);padding:16px 20px;border-radius:16px;margin:0 0 16px;background:var(--paper,white)}
+#guide24 .btns{margin:0;gap:8px;flex-wrap:wrap}
+#guide24 .muted{font-size:.9rem}
+.supp{border-top:1px solid var(--line);margin-top:12px;padding:12px 0}
+.supp summary{cursor:pointer;line-height:1.55;font-weight:600}
+.supp[open]>summary{color:var(--red)}
+.supp small,aside small{font-size:1.18rem}
+.exam24{width:min(640px,94vw);overscroll-behavior:contain}
+.exam24 textarea{font:inherit;color:inherit;width:100%;margin-top:16px;border:1px solid var(--line);padding:14px;background:transparent;border-radius:12px;resize:vertical}
+.exam24 .block{overflow-wrap:anywhere}
+.exam24 input{width:auto}
+.exam24 label{line-height:2}
+#country24,#type24{min-width:0;max-width:100%}
+#body .tools:has(#country24){display:flex;flex-wrap:wrap;margin-bottom:16px}
+#tabs button:nth-last-child(-n+2){font-weight:700}
+@media(min-width:950px){#tabs:has(button:nth-child(17)) button{flex:1 0 10%}}
+@media(max-width:620px){#guide24{padding:12px}#guide24 button{flex:1;padding:9px;font-size:.84rem}#guide24 .btns{width:100%}.exam24{padding:18px}}

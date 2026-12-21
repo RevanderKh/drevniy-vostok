@@ -10,7 +10,7 @@ function consolidate(items,kind='facts'){
 }
 function hardIntro(){
  const pool=base().flatMap(q=>q.facts)
- $('#body').innerHTML=`<div class="heading"><h2>Хард-мод</h2><b class="mark">×2 XP</b></div><section class="block"><h3>Две жизни · 25 секунд на ответ</h3><p>Введи термин, дату или имя по описанию. Пиши как в конспекте, включая номер правителя. Регистр, пробелы, дефисы и «ё» не важны.</p><p>Пропуск, ошибка или истечение времени стоят одной жизни. В финале ещё три вопроса из этого блока без права на ошибку для бонуса.</p></section><p>За первое верное решение каждого вопроса за день — двойной XP. За полный блок и чистый финал — ещё 5 базовых наград раз в день. Действуют дневной лимит и пауза между начислениями.</p><div class="btns"><button class="primary" id="hardStart" ${pool.length?'':'disabled'}>Начать · ${Math.min(10,pool.length)} из ${pool.length}</button><button class="outline" onclick="chooseTopics()">Выбрать темы</button></div>${pool.length<10?'<p class="muted">Для бонуса выбери темы минимум с 10 фактами. Можно пройти короткий блок без бонуса.</p>':''}`
+ $('#body').innerHTML=`<div class="heading"><h2>Хард-мод</h2><b class="mark">×2 XP</b></div><section class="block"><h3>Две жизни · 25 секунд на ответ</h3><p>Введи термин, дату или имя по описанию. Для правителей укажи номер римскими или арабскими цифрами. Принимаются известные варианты имён. Регистр, пробелы, дефисы и «ё» не важны.</p><p>Пропуск, ошибка или истечение времени стоят одной жизни. В финале ещё три вопроса из этого блока без права на ошибку для бонуса.</p></section><p>За первое верное решение каждого вопроса за день — двойной XP. За полный блок и чистый финал — ещё 5 базовых наград раз в день. Действуют дневной лимит и пауза между начислениями.</p><div class="btns"><button class="primary" id="hardStart" ${pool.length?'':'disabled'}>Начать · ${Math.min(10,pool.length)} из ${pool.length}</button><button class="outline" onclick="chooseTopics()">Выбрать темы</button></div>${pool.length<10?'<p class="muted">Для бонуса выбери темы минимум с 10 фактами. Можно пройти короткий блок без бонуса.</p>':''}`
  $('#hardStart').onclick=()=>written(adaptive(pool).slice(0,10),true,false)
 }
 function canonical(s){return s.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]/g,'')}
@@ -42,7 +42,7 @@ function written(items,hard,final,eligible=false){
   function check(skip=false){
    clearInterval(timer)
    if(!form.isConnected||owner!==user)return;clock.textContent=''
-   const timeout=hard&&Date.now()>=end,ok=!skip&&!timeout&&canonical(input.value)===canonical(answer)&&!!canonical(answer)
+   const timeout=hard&&Date.now()>=end,ok=!skip&&!timeout&&accept24(input.value,answer)&&!!canonical(answer)
    if(!ok)misses++
    else proof[f.k]=answer
    if(hard){
