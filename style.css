@@ -126,3 +126,61 @@ svg.seal,#cab svg.seal{width:34px;height:34px;flex:none;vertical-align:middle}
 #tabs button:nth-last-child(-n+2){font-weight:700}
 @media(min-width:950px){#tabs:has(button:nth-child(17)) button{flex:1 0 10%}}
 @media(max-width:620px){#guide24{padding:12px}#guide24 button{flex:1;padding:9px;font-size:.84rem}#guide24 .btns{width:100%}.exam24{padding:18px}}
+/* Верхняя навигация и тематические разделы */
+body{--leaf:#20765b;--mint:#e7f6ed;--deep:#155842;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+[data-theme=dark] body,body[data-theme=dark]{--leaf:#88dbb4;--mint:#1f3b30;--deep:#acebcf}
+#route25{display:flex;position:sticky;top:0;z-index:8;gap:8px;align-items:stretch;padding:9px;margin:12px auto 0;background:var(--paper,#fff);border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 0 var(--line)}
+#route25 button{flex:1;padding:13px 6px;font-weight:750;color:inherit;border:2px solid transparent;border-radius:14px;gap:9px;min-width:0}
+#route25 button:hover,#route25 button[aria-pressed=true]{background:var(--mint);color:var(--deep);border-color:color-mix(in srgb,var(--leaf) 30%,transparent)}
+#route25 svg{width:21px;height:21px;flex-shrink:0}
+#tabs[hidden]{display:none!important}
+#tabs button{border:1px solid var(--line);border-bottom-width:3px;border-radius:13px}
+#tabs button:active,.primary:active{transform:translateY(2px)}
+.hero{margin:18px 0 12px;padding:24px 32px}
+#meter .bar,.chapter25 .bar{height:10px;background:color-mix(in srgb,var(--leaf) 13%,transparent)}
+#meter .bar i,.chapter25 .bar i{background:linear-gradient(90deg,#238963,#65ba79)}
+body .primary{border-radius:14px;box-shadow:0 3px 0 color-mix(in srgb,var(--red),#000 26%);font-weight:700}
+body .outline{border-radius:13px;border-bottom-width:2px}
+.hub{margin:0 0 13px}.hub button{color:var(--leaf)}
+.grid article,.grid aside{border-radius:21px;box-shadow:0 3px 0 var(--line);min-width:0}
+body aside button.active{background:var(--mint);color:var(--deep);border-radius:13px}
+.resume25{margin-top:14px;font-size:.9rem}
+.chapter25{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;padding:15px 19px;margin:22px 0 6px;background:var(--mint);color:var(--deep);border-radius:15px}
+.chapter25 small{font-weight:bold;font-variant-numeric:tabular-nums}
+.chapter25 .bar{grid-column:1/-1;height:6px;margin:4px 0 0}
+#list .item{border-radius:12px;padding:0 10px}
+#list .tick{border-radius:50%;width:26px;height:26px;flex-shrink:0;border:2px solid var(--line)}
+#list .tick.done{background:var(--leaf);border-color:var(--leaf);color:var(--paper,white)}
+.open{scroll-margin-top:94px}
+.open b{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;color:var(--deep);background:var(--mint)}
+.open[aria-expanded=true]{font-weight:750}
+.note{padding:0 16px 22px 40px;line-height:1.65}
+.note p,.explain25 p{margin:7px 0 13px}
+.over25{font-weight:800;color:var(--leaf);font-size:.77rem;letter-spacing:.07em;text-transform:uppercase;margin-top:18px}
+.explain25{border-left:4px solid var(--leaf);padding:16px 19px;margin:18px 0;background:var(--mint);border-radius:3px 16px 16px 3px;color:var(--deep)}
+.explain25 h3{margin:0;font-size:1.04rem;line-height:1.45}
+.explain25 p{margin-bottom:0}
+.timeline25{display:flex;list-style:none;padding:0;margin:20px 0 8px;gap:0}
+.timeline25 li{position:relative;flex:1;border-top:3px solid var(--line);padding:15px 12px 0 0;font-size:.91rem;line-height:1.45}
+.timeline25 li:before{content:'';position:absolute;top:-8px;left:0;background:var(--red);width:12px;height:12px;border-radius:50%;outline:4px solid var(--paper,white)}
+.timeline25 b{display:block;color:var(--red);margin-bottom:4px}
+.art25 figure{margin:14px 0;padding:12px;display:grid;align-items:center;grid-template-columns:minmax(125px,35%) 1fr;border:1px solid var(--line);border-radius:16px;gap:16px}
+.art25 img{width:100%;height:auto;max-height:230px;object-fit:contain;border-radius:10px}
+.art25 figcaption{font-size:.92rem}.art25 a{color:var(--leaf)}
+.supp summary{padding:7px 0}
+body:is([data-view="15"],[data-view="16"]) .grid{display:block}
+body:is([data-view="15"],[data-view="16"]) aside{display:none}
+@media(max-width:700px){
+#route25{padding:4px;gap:2px;border-radius:15px;width:97%}
+#route25 button{flex-direction:column;font-size:clamp(.66rem,3vw,.84rem);padding:8px 0;gap:5px;border-radius:11px}
+.hero{padding:17px;margin-top:13px}
+.note{padding:0 0 16px}
+#list .item{padding:0 2px}
+#list .row,.open{gap:8px}
+.open b{width:25px;height:29px;font-size:.8rem}
+.art25 figure{grid-template-columns:1fr}
+.timeline25{display:block;margin-left:10px}
+.timeline25 li{border:0;border-left:3px solid var(--line);padding:0 0 14px 18px}
+.timeline25 li:before{top:3px;left:-7px}
+.chapter25{padding:12px}
+}
