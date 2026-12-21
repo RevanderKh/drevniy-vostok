@@ -42,12 +42,12 @@ function ticket(){
   const q=set[+b.dataset.ticket],ok=b.classList.contains('primary')
   for(const f of q.facts)if(!ok&&!bad(f.k))state.bad.push(f.k)
   b.parentElement.textContent=ok?'Самооценка сохранена':'Термины добавлены в «Ошибки»'
-  if(++finished===set.length){dayLog().tickets++;$('#ticketEnd').innerHTML='<p>Билет разобран. За самооценку XP не начисляется.</p><button class="primary" onclick="ticket()">Следующий билет</button>'}
+  if(++finished===set.length){dayLog().tickets++;$('#ticketEnd').innerHTML='<p>Билет разобран. За самооценку XP не начисляется.</p><button class="primary" onclick="ticket()">Следующий билет</button>';consolidate(set.flatMap(q=>q.facts))}
   save()
  })
 }
 let strand='all'
-function practiceLab(retry){
+function practiceLab(retry,finish=false){
  const menu=mode===11&&!retry?'<div class="filters strands">'+[['all','Всё'],['culture','Культура'],['giza','Гиза'],['regalia','Регалии']].map(([key,title])=>`<button aria-pressed="${key===strand}" class="${key===strand?'chosen':'outline'}" onclick="strand='${key}';practiceLab()">${title} · ${workshop.filter(t=>t.type===11&&chosenFor(t)&&(key==='all'||key===t.kind)).length}</button>`).join('')+'</div>':'' 
  const tasks=adaptive(retry||workshop.filter(t=>t.type===mode&&chosenFor(t)&&(mode!==6||t.kind===atlas)&&(mode!==11||strand==="all"||strand===t.kind)))
  const panel=$('#body')
@@ -55,7 +55,7 @@ function practiceLab(retry){
  let pos=0,points=0
  function ask(){
   const t=tasks[pos],order=[]
-  if(!t){panel.innerHTML=`<h2>Верно · ${points} из ${tasks.length}</h2><div class="btns"><button class="primary" onclick="render()">Новый набор</button><button class="outline" onclick="tab(4)">К ошибкам</button></div>`;return}
+  if(!t){panel.innerHTML=`<h2>Верно · ${points} из ${tasks.length}</h2><div class="btns"><button class="primary" onclick="render()">Новый набор</button><button class="outline" onclick="tab(4)">К ошибкам</button></div>`;if(!finish)consolidate(tasks,'lab');return}
   const chron=t.type===8
   let list=t.dots?['А','Б','В','Г']:shuffle(t.items)
   if(chron&&list.join('|')===t.items.join('|'))list.reverse()
@@ -106,12 +106,12 @@ function recall(reverse=false){
  const key=f=>'recall_'+f.k
  const due=pool.filter(f=>!state.memory[key(f)]||state.memory[key(f)].due<=now)
  let deck=shuffle(reverse?pool:due).sort((a,b)=>reverse?0:(state.memory[key(a)]?.due??Infinity)-(state.memory[key(b)]?.due??Infinity)).slice(0,10)
- let rounds=0
+ let rounds=0,seen=[]
  function run(){
  const f=deck.shift()
  el.innerHTML=`<div class="filters strands"><button class="${reverse?'outline':'chosen'}" onclick="recall()">Вспомнить</button><button class="${reverse?'chosen':'outline'}" onclick="recall(true)">По конспекту · ${pool.length}</button></div>`
- if(!f){el.insertAdjacentHTML('beforeend',`<h3>${rounds?'Серия завершена':'Сейчас нет карточек к повторению'}</h3><p>Разобрано за серию · ${rounds}</p><button class="primary" onclick="render()">Проверить очередь</button> <button class="outline" onclick="chooseTopics()">Выбрать темы</button>`);return}
- rounds++
+ if(!f){el.insertAdjacentHTML('beforeend',`<h3>${rounds?'Серия завершена':'Сейчас нет карточек к повторению'}</h3><p>Разобрано за серию · ${rounds}</p><button class="primary" onclick="render()">Проверить очередь</button> <button class="outline" onclick="chooseTopics()">Выбрать темы</button>`);consolidate(seen);return}
+ rounds++;seen.push(f)
  el.insertAdjacentHTML('beforeend',`<p class="muted">Конспект № ${f.id} · осталось в серии ${deck.length+1}</p><h3>${reverse?'Какое описание подходит? '+f.a:f.b}</h3><div id="try22"></div>`)
  const box=$('#try22')
  if(reverse){

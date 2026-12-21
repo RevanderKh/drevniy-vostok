@@ -90,7 +90,7 @@ function useAccount(uid){
 async function award(item,answer){
  const uid=owner
  try{const r=await rpc('answer',{course:code,item,answer})
- if(uid===owner&&r.xp){profile.xp+=r.xp;statusText('+'+r.xp+' XP · '+profile.xp+' XP')}}
+ if(uid===owner&&r.xp){profile.xp+=r.xp;statusText('+'+r.xp+' XP · '+profile.xp+' XP')}return r.xp}
  catch{statusText('Ответ сохранён локально · без XP')}
 }
 function streak(){

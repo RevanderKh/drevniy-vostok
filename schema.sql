@@ -112,3 +112,25 @@ $$;
 revoke all on function public.east_api(text,jsonb) from public,anon,authenticated;
 grant execute on function public.east_api(text,jsonb) to authenticated;
 commit;
+do $upgrade$
+declare
+ src text:=pg_get_functiondef('east_private.dispatch(text,jsonb)'::regprocedure);
+begin
+ if position('taskHard:' in src)>0 then return;end if;
+ src:=replace(src,$old$else expected:=payload->'answers'->>k;$old$,$new$
+   elsif k ~ '^taskHard:[1-9][0-9]{0,4}-[0-9]{1,2}$' then
+     expected:=split_part(payload->'rows'->(split_part(substr(k,10),'-',1)::int-1)->>(split_part(k,'-',2)::int+3),':',1);
+   elsif k='hardFinal' then
+     if jsonb_typeof(p->'answer') is distinct from 'object' then return '{"xp":0}';end if;
+     select count(*) into n from east_private.points where uid=u and course=c and day=today and item like 'taskHard:%';
+     if n<9 then return '{"xp":0}';end if;
+     select count(*) into n from jsonb_each_text(p->'answer') f where case when f.key ~ '^[1-9][0-9]{0,4}-[0-9]{1,2}$' then
+       f.value<>'' and f.value=split_part(payload->'rows'->(split_part(f.key,'-',1)::int-1)->>(split_part(f.key,'-',2)::int+3),':',1)
+       else false end;
+     if n<>3 then return '{"xp":0}';end if;
+     expected:=p->>'answer';
+   else expected:=payload->'answers'->>k;$new$);
+ src:=replace(src,'case when k like ''task%'' then cfg.unit*2 else cfg.unit end','case when k=''hardFinal'' then cfg.unit*5 when k like ''task%'' then cfg.unit*2 else cfg.unit end');
+ if position('taskHard:' in src)=0 or position('cfg.unit*5' in src)=0 then raise exception 'unexpected version';end if;
+ execute src;
+end $upgrade$;

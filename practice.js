@@ -213,7 +213,7 @@ function credit(v){
  const lic=v.lic.includes('/')?`<a target="_blank" href="https://creativecommons.org/licenses/${v.lic}/">CC ${v.lic.toUpperCase()}</a>`:v.lic
  return `<a href="${v.url}" target="_blank">${v.author}</a> · ${lic}`
 }
-function startVisual(retry){
+function startVisual(retry,finish=false){
  const pool=retry|| (mode===5?museum:cities).filter(v=>chosen().some(q=>v.ids.includes(q.id)))
  const body=$('#body')
  if(!pool.length){
@@ -226,6 +226,7 @@ function startVisual(retry){
    const target=tasks[position]
    if(!target){
      body.innerHTML=`<h2>Результат · ${points} из ${tasks.length}</h2><div class="btns"><button class="primary" onclick="render()">${retry?'К ошибкам':'Новый набор'}</button><button class="outline" onclick="tab(4)">Ошибки</button></div>`
+     if(!finish)consolidate(tasks,"visual")
      return
    }
    const photo=!!target.src
