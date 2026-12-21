@@ -1,4 +1,4 @@
-const museum = [
+const museum = [...photos26,
   {
     "k": "art0",
     "ids": [
@@ -24,11 +24,11 @@ const museum = [
       14
     ],
     "name": "Штандарт Ура",
-    "why": "Фигуры составлены из кусочков раковины и камня на синем фоне. Здесь показана часть мирной сцены.",
-    "author": "O.Mustafin",
-    "lic": "CC0",
-    "src": "museum1.webp",
-    "url": "https://commons.wikimedia.org/wiki/File:Standard_of_Ur_-_procession.jpg"
+    "why": "На «мирной» стороне Штандарта Ура внизу ведут животных и несут припасы, а наверху идёт пир. Фигуры выложены мозаикой на синем фоне.",
+    "author": "Denis Bourez",
+    "lic": "by/2.0",
+    "src": "view30.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Denis_Bourez_-_British_Museum%2C_London_%288747049029%29_%282%29.jpg"
   },
   {
     "k": "art2",
@@ -235,6 +235,7 @@ function startVisual(retry,finish=false){
    const possible=photo?museum:cities.filter(v=>v.region===target.region)
    for(const v of shuffle(possible)){
      if(v===target||choices.length===4)continue
+     if(photo&&/^snap[0-4]$/.test(v.k)&&choices.some(m=>/^snap[0-4]$/.test(m.k)))continue
      if(photo||choices.every(o=>Math.hypot((o.x-v.x)*1.5,o.y-v.y)>17))choices.push(v)
    }
    const list=shuffle(choices)
@@ -244,6 +245,7 @@ function startVisual(retry,finish=false){
    ${reverse?'<img class="single" alt="Музейный объект" src="'+target.src+'">':''}
    ${photo?'':'<p class="muted">'+maps[target.region][4]+' · Север вверху. Выбери точку на карте.</p>'}
    <div id="choices" class="${photo?(reverse?'texts':'gallery'):'atlas'}"></div>
+   ${photo?'<div class="btns previews26">'+(reverse?[target]:list).map((m,i)=>`<button class="outline" onclick="zoom26('${m.k}')">⤢ ${reverse?'Увеличить':'№ '+(i+1)}</button>`).join('')+'</div>':''}
    <div id="feedback" aria-live="polite"></div>
    <details class="credits"><summary>${photo?'Авторы снимков':'Основа карты'}</summary>${photo?(reverse?[target]:list).map(credit).join('<br>')+'<p>Wikimedia Commons · уменьшенные копии WebP</p>':'Natural Earth, 1:50 млн. Береговая линия и русла рек современные. Положение древних городов приблизительное.'}</details>`
    const container=$('#choices')

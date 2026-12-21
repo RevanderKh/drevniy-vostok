@@ -22,7 +22,7 @@ function accept24(v,a){
  const z=form24(v),keys=a.split('/').map(form24)
  return !!z&&(keys.includes(z)||alias24.some(row=>{let options=row.split('/').map(form24);return options.includes(z)&&options.some(o=>keys.includes(o))}))
 }
-function help24(){popup(`<h2>Как заниматься</h2><p>Сверху переключайся между конспектами, темами СДО, тренировкой и срезом. В конспектах выбери раздел или нажми «Выбрать темы». Для подготовки к паре начни с 48 тем СДО. Номера конспектов относятся к отдельному списку из 92 вопросов.</p>
+function help24(){popup(`<h2>Как заниматься</h2><p>В справочнике ищи имена и разбирай вопросы. В тренировке выбери «Памятники» для узнавания по снимку или «Культура → По фото» для вопросов о деталях. Нажми «Увеличить», чтобы рассмотреть снимок. Цвет, шрифт и шапку можно менять в оформлении.</p><p>Сверху переключайся между конспектами, темами СДО, тренировкой и срезом. В конспектах выбери раздел или нажми «Выбрать темы». Для подготовки к паре начни с 48 тем СДО. Номера конспектов относятся к отдельному списку из 92 вопросов.</p>
 <h3>1 · Разобраться</h3><p><b>Конспект</b> — краткий ответ и термины. Галочка отмечает изученное. <b>СДО</b> — темы преподавателя в исходном порядке, дополнительные объяснения и ссылки на конспекты. Флаги обозначают современные страны на месте древних центров.</p>
 <h3>2 · Вспомнить</h3><p><b>Карточки</b> можно переворачивать. В <b>тестах</b> выбери ответ, в <b>парах</b> свяжи термин с определением. В <b>заучивании</b> сначала ответь по памяти, затем оцени себя. «Ошибки» собирают трудные вопросы.</p>
 <h3>3 · Применить</h3><p>«Памятники» — фотографии, «Культура» — признаки и назначение предметов. «Личности» — имена и биографии. На картах ищи города, цели походов и сражения. В хронологии нажимай от раннего к позднему. В источниках обоснуй вывод, в «Найди ошибку» укажи неверную фразу.</p>
@@ -47,7 +47,7 @@ function list24(exam){
  for(const t of shuffle(primary))for(const id of t.links)for(const fact of shuffle(qs[id-1]?.facts||[])){
  if(tasks.length>=8||used.has(form24(fact.a)))continue
  used.add(form24(fact.a))
- tasks.push({...t,q:fact.b,a:fact.a,n:qs[id-1].n})
+ tasks.push({...t,q:fact.b,a:fact.a,isFact:true,n:explain26(fact)})
  }
  tasks=shuffle(tasks)
  }
@@ -56,7 +56,7 @@ function list24(exam){
  el.insertAdjacentHTML('beforeend',`<section class="block"><h3>${region24||'Весь курс'} · ${pack.length} заданий</h3><p>Короткие ответы · ${tasks.length} &nbsp; Развёрнутые · ${written.length}</p><p>Можно менять ответы до сдачи. Пропуски не засчитываются. Развёрнутые ответы оцени отдельно по образцу. Выход удалит черновик.</p><button class="primary" id="start24">Начать срез</button></section>`)
  $('#start24').onclick=()=>test24(pack);return
  }
- el.insertAdjacentHTML('beforeend',primary.filter(x=>pool.some(t=>t.i===x.i)).map(x=>`<details class="supp"><summary>${x.i}. ${flag24(x.region)}${x.title}</summary><p>${x.n}</p><div class="btns">${x.links.map(n=>`<button class="outline" onclick="peek(${n})">Конспект №${n}</button>`).join('')||'Дополнение к списку из 92 вопросов'}</div>${pool.filter(t=>t.i===x.i&&kind24!==labels24[4]).map(t=>`<details class="block"><summary>${t.kind} · ${t.q}</summary><p><b>${t.a.split('/')[0]}</b></p>${t===x?'':t.n}</details>`).join('')}<p><b>Объясни своими словами</b> · ${x.c}</p><button class="primary" onclick="region24='${x.region}';tab(15);focusArea()">Срез · ${x.region}</button></details>`).join(''))
+ el.insertAdjacentHTML('beforeend',primary.filter(x=>pool.some(t=>t.i===x.i)).map(x=>`<details class="supp"><summary>${x.i}. ${flag24(x.region)}${x.title}</summary><p>${x.n}</p><div class="btns">${x.links.map(n=>`<button class="outline" onclick="peek(${n})">Конспект №${n}</button>`).join('')||'Дополнение к списку из 92 вопросов'}</div>${pool.filter(t=>t.i===x.i&&kind24!==labels24[4]).map(t=>`<details class="block"><summary>${t.kind} · ${t.q}</summary><p><b>${t.a.split('/')[0]}</b></p>${sdo26(t)}</details>`).join('')}<p><b>Объясни своими словами</b> · ${x.c}</p><button class="primary" onclick="region24='${x.region}';tab(15);focusArea()">Срез · ${x.region}</button></details>`).join(''))
  enrich25()
 }
 function test24(pack){
@@ -81,7 +81,7 @@ function test24(pack){
  finished=true
  const short=pack.filter(t=>!t.essay),correct=short.filter((t,i)=>accept24(responses[i],t.a)).length
  const badSet=pack.filter((t,i)=>!t.essay&&!accept24(responses[i],t.a))
- modal.innerHTML=`<h2>Разбор среза</h2>${short.length?`<p>Короткие ответы · <b>${correct} из ${short.length}</b></p>`:''}<div class="btns"><button class="outline" id="exit24">Закрыть</button>${badSet.length?'<button class="primary" id="redo24">Повторить ошибки</button>':''}</div>`+pack.map((t,i)=>`<section class="block ${t.essay?'':accept24(responses[i],t.a)?'correct':'wrong'}"><b>${i+1}. ${t.essay?t.c:t.q}</b><p>Твой ответ · ${safe(responses[i].trim())||'Пропуск'}</p>${t.essay?'<b>Образец для самопроверки</b>':`<b>${accept24(responses[i],t.a)?'Верно':'Ответ'} · ${t.a.split('/')[0]}</b>`}<p>${t.n}</p>${t.essay?['Назвал причину или условие','Привёл конкретный факт','Объяснил следствие или значение'].map(v=>`<label><input type="checkbox"> ${v}</label><br>`).join(''):''}<small>СДО №${t.i} · ${t.region}</small></section>`).join('')
+ modal.innerHTML=`<h2>Разбор среза</h2>${short.length?`<p>Короткие ответы · <b>${correct} из ${short.length}</b></p>`:''}<div class="btns"><button class="outline" id="exit24">Закрыть</button>${badSet.length?'<button class="primary" id="redo24">Повторить ошибки</button>':''}</div>`+pack.map((t,i)=>`<section class="block ${t.essay?'':accept24(responses[i],t.a)?'correct':'wrong'}"><b>${i+1}. ${t.essay?t.c:t.q}</b><p>Твой ответ · ${safe(responses[i].trim())||'Пропуск'}</p>${t.essay?'<b>Образец для самопроверки</b>':`<b>${accept24(responses[i],t.a)?'Верно':'Ответ'} · ${t.a.split('/')[0]}</b>`}<div>${t.essay?t.n:sdo26(t)}</div>${t.essay?['Назвал причину или условие','Привёл конкретный факт','Объяснил следствие или значение'].map(v=>`<label><input type="checkbox"> ${v}</label><br>`).join(''):''}<small>СДО №${t.i} · ${t.region}</small></section>`).join('')
  modal.scrollTop=0;$('#exit24').onclick=close
  if(badSet.length)$('#redo24').onclick=()=>{close();test24(shuffle(badSet))}
  }

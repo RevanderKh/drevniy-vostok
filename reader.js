@@ -24,8 +24,8 @@ function topic25(q){
  if(!east||!depth25[q.id-1])return ''
  const [title,detail]=depth25[q.id-1]
  const art=museum.filter(m=>m.ids.includes(q.id))
- return time25(q.id)+(q.id===33?'<div class="over25">Плато Гиза · IV династия</div>'+scheme({kind:'giza'})+'<small>1 · Хуфу (Хеопс) &nbsp; 2 · Хафра (Хефрен) &nbsp; 3 · Менкаура (Микерин)</small>':'')+'<section class="explain25"><h3>'+title+'</h3><p>'+detail+'</p></section>'+
- (art.length?'<div class="art25">'+art.map(m=>`<figure><img loading="lazy" src="${m.src}" alt="${m.name}"><figcaption><b>${m.name}</b><p>${m.why}</p><small>${credit(m)}</small></figcaption></figure>`).join('')+'</div>':'')+'<div class="over25">Опорные понятия и имена</div>'
+ return time25(q.id)+(q.id===33?'<div class="over25">Плато Гиза · IV династия</div>'+giza26()+'<small>1 · Хуфу (Хеопс) &nbsp; 2 · Хафра (Хефрен) &nbsp; 3 · Менкаура (Микерин)</small>':'')+'<section class="explain25"><h3>'+title+'</h3><p>'+detail+'</p></section>'+
+ (art.length?'<div class="art25">'+art.map(m=>`<figure>${photo26(m)}<figcaption><b>${m.name}</b><p>${m.why}</p><small>${credit(m)}</small></figcaption></figure>`).join('')+'</div>':'')+'<div class="over25">Опорные понятия и имена</div>'
 }
 function groupHeading25(items,q,j){
  if(!east||!depth25[q.id-1])return ''
@@ -35,10 +35,10 @@ function groupHeading25(items,q,j){
  return `<div class="chapter25"><strong>${unit[1]}</strong><small>${n} / ${rows.length}</small><div class="bar"><i style="width:${100*n/rows.length}%"></i></div></div>`
 }
 function section25(i){
- if(i===1&&mode>0&&mode<15){focusArea();return}
+ if(i===1&&mode>0&&mode<15){scrollModes26();return}
  if(i===16||i===15){region24='';kind24=labels24[0];mode=i;render()}
  else {if(!i){search='';filter=0;opened=0}tab(i)}
- focusArea()
+ if(i===1)scrollModes26();else focusArea()
 }
 function nav25(){
  const current=mode===0?0:mode>=15?mode:1

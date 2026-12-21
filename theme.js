@@ -29,7 +29,15 @@
   document.addEventListener('DOMContentLoaded',()=>{
     panel = document.getElementById('appearance')
     document.getElementById('appearanceButton').onclick = () => panel.showModal()
+    for(const el of panel.querySelectorAll('[data-pref]')){
+      const k=el.dataset.pref
+      try{el.value=localStorage.getItem('east26-'+k)||el.value}catch{}
+      if(!el.value)el.selectedIndex=0
+      root.dataset[k]=el.value
+      el.onchange=()=>{root.dataset[k]=el.value;try{localStorage.setItem('east26-'+k,el.value)}catch{}}
+    }
     panel.onchange = e => {
+      if(e.target.name!=='theme')return
       apply(e.target.value)
       try{localStorage.setItem(key,mode)}catch{}
     }

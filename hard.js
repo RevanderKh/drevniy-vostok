@@ -52,7 +52,7 @@ function written(items,hard,final,eligible=false){
    }else record(f,ok,ok?answer:null)
    const typed=input.value
    form.remove();pos++
-   $('#verdict').innerHTML=`<section class="block ${ok?'correct':'wrong'}"><b>${timeout?'Время вышло':ok?'Верно':'Правильный ответ'} · ${f.a}</b>${!ok&&typed?'<p>Твой ответ · '+safe(typed)+'</p>':''}<p>${qs[f.id-1].n}</p><strong id="earned"></strong></section><button class="primary" id="proceed">${pos===items.length||!final&&hard&&misses===2?'Итоги':'Далее'}</button>`
+   $('#verdict').innerHTML=`<section class="block ${ok?'correct':'wrong'}"><b>${timeout?'Время вышло':ok?'Верно':'Правильный ответ'} · ${f.a}</b>${!ok&&typed?'<p>Твой ответ · '+safe(typed)+'</p>':''}${explain26(f)}<strong id="earned"></strong></section><button class="primary" id="proceed">${pos===items.length||!final&&hard&&misses===2?'Итоги':'Далее'}</button>`
    $('#proceed').onclick=next
    if(hard&&ok&&!final)payHard($('#earned'),'taskHard:'+f.k,answer,20)
   }
