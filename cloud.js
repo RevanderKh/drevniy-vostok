@@ -178,8 +178,9 @@ async function ranking(period='week'){
  catch{out.textContent='Не удалось загрузить рейтинг. Попробуй позже.'}
 }
 function courseMenu(list){
- if(list.length<2&&east)return
- $('#courses').innerHTML='<select aria-label="Дисциплина">'+list.map(x=>`<option value="${safe(x.code)}" ${x.code===code?'selected':''}>${safe(x.content.title)}</option>`).join('')+'</select>'
+ notice27(list)
+ if(!list.length)list=[{code:'east',content:{title:'Древний Восток'}}]
+ $('#courses').innerHTML='<select aria-label="Дисциплина">'+list.map(x=>`<option value="${safe(x.code)}" ${x.code===code?'selected':''}>${safe(x.content.title)}</option>`).join('')+planned27.filter(([id])=>!list.some(x=>x.code===id)).map(([id,title])=>`<option value="${id}" disabled>${title} · В разработке</option>`).join('')+'</select>'
  $('#courses select').onchange=async e=>{const dest=e.target.value;if(owner)await syncNow();writeLocal('eastCourse',dest);location.reload()}
 }
 async function fetchCourses(){

@@ -32,7 +32,7 @@ function groupHeading25(items,q,j){
  const unit=unit25(q.id)
  if(j&&unit25(items[j-1].id)===unit)return ''
  const rows=items.filter(x=>unit25(x.id)===unit),n=rows.filter(x=>done(x.id)).length
- return `<div class="chapter25"><strong>${unit[1]}</strong><small>${n} / ${rows.length}</small><div class="bar"><i style="width:${100*n/rows.length}%"></i></div></div>`
+ return cover27(unit,n,rows.length)
 }
 function section25(i){
  if(i===1&&mode>0&&mode<15){scrollModes26();return}

@@ -17,3 +17,5 @@ if(source){
 if(east&&source?.workshop){
  workshop.splice(0,workshop.length,...[...source.workshop,...extraPractice.filter(a=>!source.workshop.some(b=>a.k===b.k))].map(t=>({...t,k:safe(t.k),id:+t.id,type:+t.type,title:safe(t.title),items:t.items.map(safe),why:safe(t.why)})))
 }
+
+if(east&&(!source||activeCourse.rev<8)) additions27.forEach((items,i)=>{if(data[i]&&data[i].length<7)data[i].push(...items)})

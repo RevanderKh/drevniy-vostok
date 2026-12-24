@@ -53,8 +53,8 @@ const filters=['Все вопросы','Не изучены','Изучены','�
 function notes(){
 $('#body').innerHTML='<div class="heading"><h2>'+(selection.length?'Мои темы':g?groups[g]:'Конспекты')+'</h2><button class="outline" onclick="showFilter=!showFilter;notes()">'+icon(22)+(filter?filters[filter]:'Фильтр')+'</button></div>'+(showFilter?'<div class="filters">'+filters.map((t,i)=>'<button class="'+(filter===i?'chosen':'tag')+'" onclick="filter='+i+';showFilter=false;notes()">'+t+'</button>').join('')+'</div>':'')+'<label class="search">'+icon(21)+'<input type="search" aria-label="Поиск" placeholder="Поиск по вопросам и терминам" oninput="search=this.value;renderQuestions()"></label><div id="list"></div>';$('.search input').value=search;if(chosen().some(q=>!done(q.id)))$('.search').insertAdjacentHTML('beforebegin','<button class="primary resume25" onclick="resume25()">К первому неизученному '+icon(19)+'</button>');renderQuestions()}
 function renderQuestions(){let s=norm(search.trim()),items=chosen().filter(q=>!s||(/^№?\d+$/.test(s)?q.id===+s.replace('№',''):norm(JSON.stringify([data[q.id-1],east&&depth25[q.id-1],east&&q.facts.map(f=>facts26[f.a])])).includes(s)))
-$('#list').innerHTML=items.map((q,j)=>{let i=q.id,o=opened===i;return groupHeading25(items,q,j)+'<div class="item"><div class="row"><button title="'+(done(i)?'Снять отметку':'Отметить изученным')+'" aria-label="Изучено '+i+'" aria-pressed="'+done(i)+'" class="tick '+(done(i)?'done':'')+'" onclick="toggle('+i+')">'+(done(i)?icon(18):'')+'</button><button class="open" aria-expanded="'+o+'" onclick="opened=opened==='+i+'?0:'+i+';renderQuestions()"><b>'+String(i).padStart(2,'0')+'</b><span>'+q.title+(weak(q)?' <span class="weak">Повторить</span>':'')+'</span>'+icon(o?20:19)+'</button></div>'+(o?'<div class="note">'+note(q)+'<div class="btns"><button class="primary" onclick="single('+i+')">Проверить себя</button><button class="outline" onclick="toggle('+i+')">'+(done(i)?'Снять отметку':'Изучено')+'</button></div></div>':'')+'</div>'}).join('')||empty()}
-function note(q){return '<div class="over25">Главное</div><p>'+q.n+'</p>'+topic25(q)+q.facts.map(f=>explain26(f)).join('')+related26(q)+'<p class="muted">№ '+q.id+' · '+groups[q.g]+(east?' · Даты без указания эры — до н. э.':'')+'</p>'+more24(q)}
+$('#list').innerHTML=items.map((q,j)=>{let i=q.id,o=opened===i;return groupHeading25(items,q,j)+'<div class="item"><div class="row"><button title="'+(done(i)?'Снять отметку':'Отметить изученным')+'" aria-label="Изучено '+i+'" aria-pressed="'+done(i)+'" class="tick '+(done(i)?'done':'')+'" onclick="toggle('+i+')">'+(done(i)?icon(18):'')+'</button><button class="open" aria-expanded="'+o+'" onclick="opened=opened==='+i+'?0:'+i+';renderQuestions()"><b>'+String(i).padStart(2,'0')+'</b><span>'+q.title+(weak(q)?' <span class="weak">Повторить</span>':'')+'</span>'+icon(o?20:19)+'</button></div>'+(o?'<div class="note">'+note(q)+'<div class="btns"><button class="primary" onclick="single('+i+')">Проверить себя · '+q.facts.length+'</button><button class="outline" onclick="toggle('+i+')">'+(done(i)?'Снять отметку':'Изучено')+'</button></div></div>':'')+'</div>'}).join('')||empty()}
+function note(q){return '<div class="over25">Главное</div><p>'+q.n+'</p>'+topic25(q)+factsBlock27(q)+related26(q)+'<p class="muted">№ '+q.id+' · '+groups[q.g]+(east?' · Даты без указания эры — до н. э.':'')+'</p>'+more24(q)}
 function empty(){return '<div class="block">В этом наборе нет вопросов. <button class="mark" onclick="change(0)">Показать все</button></div>'}
 function toggle(i){if(!done(i))dayLog().learned++;state.done=done(i)?state.done.filter(n=>n!==i):[...state.done,i];save();notes()}
 function popup(html){$('#detail').innerHTML=html;dlg.showModal()}
@@ -65,17 +65,21 @@ function scrollModes26(){$('#tabs').scrollIntoView({block:'start'})}
 function focusArea(){$('.grid').scrollIntoView({block:'start'})}
 function record(f,ok,value){activity(f.k,ok,value);state.tries++;if(ok){state.hits++;state.bad=state.bad.filter(x=>x!==f.k)}else if(!bad(f.k))state.bad.push(f.k);save()}
 function errors(){let arr=base().flatMap(q=>q.facts).filter(f=>bad(f.k));$('#body').innerHTML='<h2>Повторение ошибок</h2>'+(arr.length?'<div class="btns"><button class="primary" onclick="review=true;train()">Повторить термины · '+arr.length+'</button></div>'+arr.map(f=>'<div class="block"><b>'+f.a+'</b><p>'+f.b+'</p><button class="mark" onclick="peek('+f.id+')">Конспект № '+f.id+'</button></div>').join(''):visualErrors().length||taskErrors().length?'':'<p class="block">Ошибок '+(g?'в разделе ':'')+'пока нет. Здесь появятся неверные ответы и карточки, которые ты отложишь на повторение.</p><div class="btns"><button class="primary" onclick="tab(2)">Начать тест</button>'+(g?'<button class="outline" onclick="tab(4)">Все ошибки</button>':'')+'</div>')}
-function single(i){mode=2;render();train(qs[i-1].facts);focusArea()}
+function factsBlock27(q){
+ const split=east&&q.id<=92?q.facts.length-3:q.facts.length
+ return q.facts.slice(0,split).map(f=>explain26(f)).join('')+(split<q.facts.length?'<div class="more27"><div class="over25">Ещё три факта для ответа</div>'+q.facts.slice(split).map(f=>'<p><b>'+f.a+'</b> — '+f.b+'.</p>').join('')+'</div>':'')
+}
+function single(i){mode=2;review=false;render();train(qs[i-1].facts);focusArea()}
 function train(custom){
 let pool=(review?base():chosen()).flatMap(q=>q.facts).filter(f=>!review||bad(f.k))
 deck=adaptive(custom||pool).slice(0,custom||review?Infinity:count);idx=score=0
-$('#body').innerHTML='<div class="heading"><h2>'+names[mode]+'</h2><button class="outline" onclick="train()">Новый набор</button></div>'+(review?'':custom?'<p class="block">Вопрос № '+custom[0].id+'</p>':'<div class="tools">'+select(filter,filters.map((t,i)=>[i,t]),'filter=+this.value;train()','Статус')+select(count,[5,10,20,999].map(i=>[i,i===999?'Весь набор':i+' шт.']),'count=+this.value;train()','Размер набора')+'</div>')+'<section id="play" aria-live="polite"></section>'
+$('#body').innerHTML='<div class="heading"><h2>'+names[mode]+'</h2><button class="outline" onclick="train('+(custom?'deck':'')+')">Новый набор</button></div>'+(review?'':custom?'<p class="block">'+qs[custom[0].id-1].title+'</p>':'<div class="tools">'+select(filter,filters.map((t,i)=>[i,t]),'filter=+this.value;train()','Статус')+select(count,[5,10,20,999].map(i=>[i,i===999?'Весь набор':i+' шт.']),'count=+this.value;train()','Размер набора')+'</div>')+'<section id="play" aria-live="polite"></section>'
 if(!deck.length){if(review){review=false;errors()}else $('#play').innerHTML=empty();return}step()}
 function step(){
 answered=false
 if(idx>=deck.length){$('#play').innerHTML='<div class="block"><h3>Набор завершён</h3><p>'+(mode===1?'Знакомых карточек':'Верно с первой попытки')+' — '+score+' из '+deck.length+'</p></div><div class="btns"><button class="primary" onclick="train(deck)">Ещё раз</button><button class="outline" onclick="tab(4)">Ошибки · '+(errorCount())+'</button><button class="outline" onclick="tab(0)">Конспект</button></div>';consolidate(deck);return}
 if(mode===3)return match()
-let f=deck[idx],near=group(qs[f.id-1].g).flatMap(q=>q.facts).filter(x=>x.k!==f.k&&x.a!==f.a),answers=shuffle([f,...shuffle(near).slice(0,3)])
+let f=deck[idx],near=group(qs[f.id-1].g).flatMap(q=>q.facts).filter(x=>x.k!==f.k&&x.a!==f.a),answers=[f];for(const x of shuffle(near)){if(answers.length===4)break;if(!answers.some(y=>y.a===x.a||y.b===x.b||east&&accept24(x.a,y.a)))answers.push(x)}answers=shuffle(answers)
 $('#play').innerHTML='<div class="heading block"><b>'+(idx+1)+' из '+deck.length+'</b><button onclick="peek('+f.id+')">Конспект № '+f.id+'</button></div>'+(mode===1?'<button class="flash" onclick="flip()"></button><div class="btns" id="rate"></div>':'<h3 style="margin:22px 0">'+f.b+'. Что подходит?</h3>'+answers.map(x=>'<button class="option outline" data-key="'+x.k+'" onclick="answer(this)">'+x.a+'</button>').join('')+'<div id="result"></div>')
 if(mode===1)flip(false)
 }
@@ -84,7 +88,13 @@ function rate(ok){record(deck[idx++],ok);if(ok)score++;step()}
 function answer(btn){if(answered)return;answered=true;let f=deck[idx],ok=btn.dataset.key===f.k;record(f,ok,btn.textContent);if(ok)score++
 document.querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.key===f.k)b.classList.add('correct');else if(b===btn)b.classList.add('wrong')})
 $('#result').innerHTML='<div class="block">'+(ok?'Верно! ':'Правильный ответ — ')+ '<b>'+f.a+'</b>.'+explain26(f,all.find(x=>x.k===btn.dataset.key))+'</div><div class="btns"><button class="primary" onclick="idx++;step();document.getElementById(\'play\').scrollIntoView({block:\'start\'})">'+(idx+1===deck.length?'Итоги':'Далее')+'</button></div>';$('#result').scrollIntoView({block:'start'})}
-function match(){pairs=deck.slice(idx,idx+(deck.length-idx===5?3:4));solved=[];miss=[];left=right=null;prior=null;let other=shuffle(pairs)
+function match(){
+ for(let i=idx;i<Math.min(deck.length,idx+4);i++){
+ const earlier=deck.slice(idx,i)
+ const j=deck.findIndex((f,n)=>n>=i&&!earlier.some(x=>x.a===f.a))
+ if(j>i)[deck[i],deck[j]]=[deck[j],deck[i]]
+ }
+ pairs=deck.slice(idx,idx+(deck.length-idx===5?3:4));solved=[];miss=[];left=right=null;prior=null;let other=shuffle(pairs)
 $('#play').innerHTML='<p class="muted">Выбери термин и его значение. Пройдено '+idx+' из '+deck.length+'.</p><div class="pairs">'+pairs.map((x,i)=>'<button class="outline" data-l="'+x.k+'" onclick="pair(this,0)">'+x.a+'</button><button class="outline" data-r="'+other[i].k+'" onclick="pair(this,1)">'+other[i].b+'</button>').join('')+'</div><div id="msg" class="btns"></div>'}
 function pair(b,r){
 if(prior){prior.forEach(x=>x.classList.remove('wrong'));prior=null}

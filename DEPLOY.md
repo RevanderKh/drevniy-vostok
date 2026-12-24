@@ -29,3 +29,6 @@ where uid='UUID_ВЛАДЕЛЬЦА'::uuid returning uid;
 - Для проверки SQL в изолированном тесте установите Node.js и `npm install @electric-sql/pglite`, запустите `node test.mjs` рядом с SQL. Для проверки интерфейса используйте `pip install playwright`, `playwright install chromium`, локальный сервер на порту 8021 и `python qa.py`. Тесты не используют реальные аккаунты.
 
 Документация — [Supabase Auth](https://supabase.com/docs/guides/auth/passwords), [ключи](https://supabase.com/docs/guides/api/api-keys), [защита строк](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## 2.7
+На новой базе после schema.sql и seed.sql выполните analytics27.sql для сводки администратора. В действующем проекте схема и данные версии 2.7 уже применены. Не пересоздавайте базу при обновлении. Публикуйте файлы в одном каталоге по HTTPS. При следующем релизе меняйте имя кэша в sw27.js и версии статических ресурсов одновременно с index.html. Не кэшируйте сессии, запросы Supabase и ссылки восстановления пароля.
