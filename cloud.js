@@ -7,6 +7,21 @@ const avatars=[
 ['#194e54','#152a34','M16 14L27 23H37L48 14L46 36L40 43L44 50H20L24 43L18 36Z','<path stroke="#f8d48a" d="M21 30Q28 29 29 34Q22 34 21 30ZM43 30Q36 29 35 34Q42 34 43 30ZM30 37H34L32 39ZM24 44Q32 47 40 44M32 24V28"/>'],
 ['#374373','#ebc88c','M11 26L32 13L53 26V29H11ZM17 29H23V45H17ZM29 29H35V45H29ZM41 29H47V45H41ZM13 45H51V50H13Z','<circle cx="32" cy="22" r="2"/><path d="M15 26H49M18 33H22M30 33H34M42 33H46"/>']
 ].map(([bg,fill,path,marks])=>`<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${bg}"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="#f0cd89" stroke-width="1"/><g stroke="#281e20" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" fill="#ffdf95"><path fill="${fill}" d="${path}"/>${marks}</g></svg>`)
+portraits.push('Пирамида','Анх','Лотос','Щит','Солнце','Перо','Луна','Корона','Звезда','Ваза','Горы','Парус')
+;[
+ ['#a54831','M10 46L34 14L54 46Z M34 14L39 46M25 26H41'],
+ ['#124364','M32 30C4 8 60 8 32 30ZM32 30V51M19 32H45'],
+ ['#802d61','M32 46Q13 46 12 26Q30 29 32 46Q34 29 52 26Q51 46 32 46ZM24 30Q24 22 32 13Q40 22 40 30L32 46Z'],
+ ['#293452','M15 20L32 13L49 20Q49 42 32 51Q15 42 15 20ZM32 14V50M16 27H48'],
+ ['#8c321f','M42 32A10 10 0 1 1 22 32A10 10 0 1 1 42 32ZM32 12V17M32 47V52M12 32H17M47 32H52M18 18L22 22M42 42L46 46M18 46L22 42M42 22L46 18'],
+ ['#21535a','M20 42Q17 16 48 13Q49 42 20 42ZM14 50L40 23M29 33H39'],
+ ['#353064','M36 13A19 19 0 1 0 51 39A18 18 0 0 1 36 13ZM42 20V30M37 25H47'],
+ ['#702442','M17 40L12 21L25 30L32 15L39 30L52 21L47 40ZM18 46H46'],
+ ['#273d58','M32 11L37 26L53 26L40 35L45 51L32 41L19 51L24 35L11 26L27 26Z'],
+ ['#5b3a31','M24 13H40Q33 24 43 32Q51 41 38 50H26Q13 41 21 32Q31 24 24 13ZM20 36H44M20 42H44'],
+ ['#2b5052','M10 45L27 16L44 45ZM36 31L42 22L55 45H44M21 27L27 30L33 27'],
+ ['#195384','M13 40H51L43 48H21ZM31 13V36H14ZM36 20V36H49Z']
+].forEach(([bg,d])=>avatars.push(`<svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${bg}"/><circle cx="32" cy="32" r="28" stroke="#ffd99b" fill="none"/><path d="${d}" stroke="#ffe2ad" fill="#ffb951" fill-opacity=".29" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></svg>`))
 const statusText=t=>$('#status').textContent=t
 const redirectURL=location.origin+location.pathname.replace(/index[.]html$/,'')
 const localProfile=()=>readLocal('eastGuest',{nick:'Гость',avatar:0})
@@ -39,7 +54,9 @@ async function rpc(op,p={}){
 }
 function refreshStatus(){
  $('#board').hidden=!connected
- $('#cab').innerHTML=(profile?avatars[profile.avatar]+safe(profile.nick):avatars[localProfile().avatar]+'Мой кабинет')
+ const who=owner?profile||{nick:'Мой кабинет',avatar:0}:localProfile()
+ $('#cab').innerHTML=mark29(who)+'<span>'+safe(!owner&&who.nick==='Гость'?'Мой кабинет':who.nick)+'</span>'
+ $('#cab').title='Открыть профиль'
  statusText(owner?(connected?'Синхронизировано · '+profile.xp+' XP':'На устройстве · ждём сеть'):'Гостевой режим')
 }
 function themeName(){try{return localStorage.eastAppearance||'system'}catch{return 'system'}}
@@ -98,13 +115,64 @@ function streak(){
  while(state.days[todayKey(i++)])n++
  return n
 }
+const covers29=['Индиго','Закат','Нил','Аметист','Графит','Терракота','Сапфир','Олива']
+const frames29=['Без рамки','Золото','Серебро','Медь','Бирюза','Сирень']
+const titles29=['Без подписи','Летописец','Археолог','Хранитель архива','Исследователь','Египтолог','Знаток Востока','Папиролог','Читаю клинопись','Готовлюсь к сессии']
+const look29=x=>Object.fromEntries([['cover',covers29],['frame',frames29],['title',titles29]].map(([k,a])=>[k,a.findIndex((_,i)=>String(i)===String(x?.[k]))>0?Number(x[k]):0]).concat([['bio',String(x?.bio??'').trim().slice(0,96)]]))
+const mark29=x=>avatars[Number(x.avatar)]||avatars[0]
+function card29(x,line){
+ const {cover,frame,title,bio}=look29(x.look29)
+ return `<div class="identity id29 c29-${cover}"><div class="rim29 f29-${frame}">${mark29(x)}</div><div><small>${title?titles29[title]:owner?'Личный кабинет':'Гостевой профиль'}</small><h2>${safe(x.nick||'Твой ник')}</h2>${bio?'<div class="bio29">'+safe(bio)+'</div>':''}<strong>${line}</strong></div></div>`
+}
+function edit29(){
+ const uid=owner,person=uid?profile:localProfile()
+ if(!person||uid&&!connected)return cabinet()
+ const look=look29(person.look29)
+ const select=(k,label,list)=>`<label>${label}<select name="${k}">${list.map((v,i)=>`<option value="${i}" ${i===look[k]?'selected':''}>${v}</option>`).join('')}</select></label>`
+ popup(`<h2>Изменить профиль</h2><div id="preview29"></div>
+ <form id="editProfile">
+ <label>Никнейм · 2–28 символов<input required minlength="2" maxlength="28" name="nick" value="${safe(person.nick)}"></label>
+ <fieldset class="picker"><legend>Аватар</legend>${avatars.map((v,i)=>`<label><input required type="radio" name="avatar" value="${i}" ${i===person.avatar?'checked':''}>${v}<span>${portraits[i]}</span></label>`).join('')}</fieldset>
+ <div class="pair29">${select('cover','Обложка',covers29)}${select('frame','Рамка',frames29)}</div>
+ ${select('title','Подпись',titles29)}
+ <label>О себе · до 96 символов<input name="bio" maxlength="96" placeholder="Например, изучаю историю Египта" value="${safe(look.bio)}"></label>
+ ${uid?`<span class="muted">Обложку, рамку, подпись и текст о себе видишь только ты.</span><label class="optin"><input type="checkbox" name="compete" ${person.compete?'checked':''}>Показывать мой ник, аватар и XP в рейтинге участникам сайта</label>`:'<span class="muted">Гостевой профиль хранится в этом браузере.</span>'}
+ <div role="status" id="notice"></div>
+ <div class="btns"><button class="primary">Сохранить</button><button type="button" class="outline" onclick="cabinet()">Отмена</button></div></form>`)
+ dlg.scrollTop=0
+ const form=$('#editProfile'),read=()=>{
+  const p=Object.fromEntries(new FormData(form))
+  return {nick:p.nick.trim(),avatar:Number(p.avatar),compete:!!p.compete,look29:look29(p)}
+ }
+ form.oninput=()=>{
+  const p=read()
+  form.elements.nick.setCustomValidity([...p.nick].length<2?'Введи минимум два символа без пробелов по краям.':'')
+  $('#preview29').innerHTML=card29(p,'Предпросмотр')
+ }
+ form.oninput()
+ submitForm('#editProfile',async ()=>{
+  if(owner!==uid)return
+  const p=read()
+  if(uid){
+   const saved=await rpc('profile',p)
+   if(owner!==uid)return
+   profile=saved
+  }else{
+   writeLocal('eastGuest',p)
+   if(!eq(localProfile(),p))throw Error()
+  }
+  refreshStatus()
+  if(form.isConnected){cabinet();$('#notice').textContent='Профиль сохранён'}
+ })
+}
 function cabinet(){
  const person=owner?profile||{nick:'Аккаунт',avatar:0}:localProfile()
  const days=Object.entries(state.days).sort(([a],[b])=>b.localeCompare(a))
  const xp=owner?profile?.xp??0:days.reduce((a,[,d])=>a+(d.xp||0),0),level=1+Math.floor(xp/100)
  const goal=profile?.rules?.goal||100
  const badges=[state.done.length&&'Первый конспект',state.hits>=10&&'10 ответов',streak()>=3&&'3 дня подряд',days.some(([,d])=>d.tickets)&&'Оратор',xp>=goal&&'Знаток · '+goal+' XP'].filter(Boolean)
- popup(`<div class="identity">${avatars[person.avatar]}<div><small>${owner?'ЛИЧНЫЙ КАБИНЕТ':'ГОСТЕВОЙ ПРОФИЛЬ'}</small><h2>${safe(person.nick)}</h2><strong>Уровень ${level} · ${xp} XP</strong></div></div>
+ popup(`${card29(person,'Уровень '+level+' · '+xp+' XP')}
+ ${!owner||connected?'<button class="outline edit29" onclick="edit29()">Изменить профиль</button>':'<p>Для изменения профиля подключись к сети и нажми «Синхронизировать».</p>'}
  <div class="bar"><i style="width:${xp%100}%"></i></div><div class="muted">До уровня ${level+1} осталось ${100-xp%100} XP</div>
  <div class="numbers"><div><b>${state.done.length}/${qs.length}</b>Изучено</div><div><b>${streak()} дн.</b>Серия</div><div><b>${state.tries?Math.round(state.hits*100/state.tries)+'%':'—'}</b>Успех</div></div>
  <p class="muted">Ответы и самооценки · ${state.hits} из ${state.tries} успешных. К повторению · ${errorCount()}.</p>
@@ -112,18 +180,11 @@ function cabinet(){
  <h3>Достижения</h3><div class="badges">${badges.map(b=>'<span>✓ '+b+'</span>').join('')||'Отметь первый изученный конспект.'}</div>
  <details><summary>История занятий · ${days.length} дн.</summary>${days.map(([day,d])=>`<div class="rank"><b>${safe(day)}</b><span>Ответы ${+d.hits}/${+d.tries} · Билеты ${+d.tickets} · Отметки ${+d.learned}</span></div>`).join('')||'<p>История начнётся с первого занятия.</p>'}</details>
  <details><summary>Как начисляется опыт</summary><p>За правильный ответ в тестах, парах, на карте или по фото — ${profile?.rules?.unit||10} XP. За практику с хронологией, источниками и ошибками — вдвое больше. Один раз за задание в сутки по Москве. Самооценка не приносит XP. Цель «Знаток» — ${goal} XP.</p><p>${owner?'В аккаунте опыт общий по дисциплинам. Сервер принимает до 80 наград в сутки с интервалом от двух секунд. При отсутствии сети практика сохраняется без рейтинговых баллов.':'Гостевой опыт остаётся на устройстве и не переносится в рейтинг.'}</p></details>
- ${!owner||connected?`<details><summary>Изменить профиль</summary><form id="editProfile"><label>Никнейм<input required minlength="2" maxlength="28" name="nick" value="${safe(person.nick)}"></label><fieldset class="picker"><legend>Аватар</legend>${avatars.map((v,i)=>`<label><input type="radio" name="avatar" value="${i}" ${i===person.avatar?'checked':''}>${v}<span>${portraits[i]}</span></label>`).join('')}</fieldset>
- ${owner?'<label class="optin"><input type="checkbox" name="compete" '+(person.compete?'checked':'')+'>Показывать мой ник, аватар и XP в рейтинге участникам сайта</label>':''}<button class="primary">Сохранить</button></form></details>`:''}
  <p class="muted">${storageLabel()}</p><div class="btns">${owner?`
  ${connected?`<button class="outline" onclick="reportForm()">Сообщить об ошибке</button>${profile.admin?'<button class="primary" onclick="admin()">Управление</button>':''}`:''}
  <button class="outline" onclick="syncNow().then(cabinet)">Синхронизировать</button><button class="outline" onclick="logout()">Выйти</button>`:cloud?'<button class="primary" onclick="loginForm()">Войти</button><button class="outline" onclick="loginForm(1)">Регистрация</button>':''}</div>
  ${owner&&connected&&!state.imported&&readLocal('east92'+suffix,null)?'<button class="mark" onclick="importGuest()">Скопировать гостевой прогресс без XP</button>':''}<p id="notice" role="status"></p>`)
- if($('#editProfile'))submitForm('#editProfile',async p=>{
-  p.avatar=+p.avatar;p.compete=!!p.compete;p.nick=p.nick.trim()
-  if(p.nick.length<2)throw Error()
-  if(owner){profile=await rpc('profile',p);refreshStatus()}else {writeLocal('eastGuest',p);refreshStatus()}
-  cabinet()
- })
+ dlg.scrollTop=0
 }
 function importGuest(){
  const data=readLocal('east92'+suffix,{})
@@ -174,7 +235,7 @@ async function ranking(period='week'){
  popup(`<h2>Рейтинг</h2><div class="btns">${[['week','Неделя'],['month','Месяц'],['all','Всё время']].map(([v,t])=>`<button class="${period===v?'primary':'outline'}" onclick="ranking('${v}')">${t}</button>`).join('')}</div><p class="muted">Календарные периоды по Москве. Топ-100. Участие включается в профиле.</p><div id="ranks">Загрузка…</div>`)
  const out=$('#ranks')
  try{const rows=await rpc('board',{period})
- out.innerHTML=rows.map((r,i)=>`<div class="rank ${r.mine?'mark':''}"><span>${['🥇','🥈','🥉'][i]||i+1} ${avatars[r.avatar]} ${safe(r.nick)}${r.mine?' · ты':''}</span><b>${r.xp} XP</b></div>`).join('')||'Пока никто не набрал XP за этот период.'}
+ out.innerHTML=rows.map((r,i)=>`<div class="rank ${r.mine?'mark':''}"><span>${['🥇','🥈','🥉'][i]||i+1} ${mark29(r)} ${safe(r.nick)}${r.mine?' · ты':''}</span><b>${r.xp} XP</b></div>`).join('')||'Пока никто не набрал XP за этот период.'}
  catch{out.textContent='Не удалось загрузить рейтинг. Попробуй позже.'}
 }
 function courseMenu(list){

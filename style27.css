@@ -58,3 +58,24 @@ html[data-covers=plain] #list .cover27,html[data-covers=wide] #list .cover27{gri
 html[data-covers=plain] .cover27 button{display:none}
 html[data-covers=wide] .cover27 button{grid-row:1;height:clamp(115px,16vw,205px)}
 @media(max-width:440px){#appearance #colors28{grid-template-columns:repeat(2,minmax(0,1fr))}.brief28 p{padding:10px;gap:8px}}
+
+/* Личный кабинет */
+#cab span{max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#detail .id29{background:radial-gradient(circle at 97% 5%,#ffffff15 0 42px,transparent 43px 53px,#ffffff1f 54px 55px,transparent 56px 72px,#ffffff14 73px 74px,transparent 75px),linear-gradient(125deg,#13172c,var(--sky29,#504ab1));color:white;min-height:132px;margin:12px 0}
+.c29-1{--sky29:#bd4938}.c29-2{--sky29:#16777b}.c29-3{--sky29:#8341a3}.c29-4{--sky29:#53576a}.c29-5{--sky29:#a85a30}.c29-6{--sky29:#2368b6}.c29-7{--sky29:#596d32}
+#detail .id29 h2,#detail .id29 strong,#detail .id29 small{color:#fff;padding:0}
+#detail .id29 strong{color:#ffe0a6}
+.id29>div{min-width:0;overflow-wrap:anywhere}
+.id29 small{text-transform:uppercase}
+.bio29{font-size:.92rem;margin:6px 0}
+.rim29{padding:3px;border-radius:50%;flex:none;background:var(--rim29,transparent);display:flex}
+.f29-1{--rim29:linear-gradient(145deg,#fff3be,#d18821,#ffed94)}.f29-2{--rim29:linear-gradient(145deg,#fff,#8998b4,#fff)}.f29-3{--rim29:#e99267}.f29-4{--rim29:#5ce4cf}.f29-5{--rim29:#d4a3ff}
+.pair29{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#editProfile :is(input,select,label){min-width:0;max-width:100%}
+#editProfile .picker label{margin:0;line-height:1.2}
+#editProfile .picker input{width:100%;margin:0}
+#detail .edit29{margin:0 0 14px;width:100%}
+#editProfile .btns{margin:0}
+#editProfile #notice:empty{display:none}
+#detail:has(#editProfile){width:min(540px,79vw)}
+@media(max-width:520px){#editProfile .picker{grid-template-columns:repeat(3,1fr)}#editProfile .picker svg.seal{width:42px;height:42px}.pair29{grid-template-columns:1fr}}

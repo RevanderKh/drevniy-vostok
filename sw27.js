@@ -1,6 +1,6 @@
-const cacheName='istfak-v28-1'
+const cacheName='istfak-v29-1'
 const root=new URL('./',self.location.href)
-const assets=['./','index.html','manifest.webmanifest','icon192.png','icon512.png','ur.webp',...['theme.js','style.css','style27.css','data.js','config.js','sdk.js','lessons.js','boot.js','atlas26.js','practice.js','update.js','study.js','hard.js','reader.js','portal27.js','brief28.js','app.js','cloud.js','admin.js'].map(x=>x+'?v=30')]
+const assets=['./','index.html','manifest.webmanifest','icon192.png','icon512.png','ur.webp',...['theme.js','style.css','style27.css','data.js','config.js','sdk.js','lessons.js','boot.js','atlas26.js','practice.js','update.js','study.js','hard.js','reader.js','portal27.js','brief28.js','app.js','cloud.js','admin.js'].map(x=>x+'?v=31')]
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets))))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
