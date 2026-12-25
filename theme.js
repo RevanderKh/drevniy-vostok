@@ -36,6 +36,15 @@
       root.dataset[k]=el.value
       el.onchange=()=>{root.dataset[k]=el.value;try{localStorage.setItem('east26-'+k,el.value)}catch{}}
     }
+    const accent=panel.querySelector('[data-pref=accent]')
+    const buttons=panel.querySelectorAll('[data-color]')
+    const sync=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===accent.value)))
+    buttons.forEach(b=>b.onclick=()=>{accent.value=b.dataset.color;accent.onchange();sync()})
+    sync()
+    panel.querySelector('#reset28').onclick=()=>{
+      for(const field of panel.querySelectorAll('[data-pref]')){field.selectedIndex=0;field.onchange()}
+      panel.querySelector('[value=system]').click();sync()
+    }
     panel.onchange = e => {
       if(e.target.name!=='theme')return
       apply(e.target.value)
